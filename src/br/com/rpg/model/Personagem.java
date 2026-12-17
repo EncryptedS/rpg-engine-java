@@ -3,6 +3,9 @@ package br.com.rpg.model;
 import br.com.rpg.exception.ManaInsuficienteException;
 import br.com.rpg.exception.PersonagemMortoException;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class Personagem {
 
     private String nome;
@@ -15,6 +18,7 @@ public abstract class Personagem {
     private int defesa;
     private int velocidade;
     private Arma armaEquipada;
+    private final List<Consumivel> inventario = new ArrayList<>();
 
     public Personagem(String nome, int nivel, int vidaMaxima, int manaMaxima, int ataque, int defesa, int velocidade) {
         if (nome == null || nome.isBlank()) {
@@ -98,6 +102,26 @@ public abstract class Personagem {
     public int getAtaqueTotal() {
         int bonus = (armaEquipada != null) ? armaEquipada.getBonusAtaque() : 0;
         return this.ataque + bonus;
+    }
+
+    public void adicionarItem(Consumivel item) {
+        if (item == null) {
+            throw new IllegalArgumentException("O item não pode ser nulo.");
+        }
+        this.inventario.add(item);
+    }
+
+    public String usarItem(int indice, Personagem alvo) {
+        validarPodeAgir();
+        if (indice < 0 || indice >= inventario.size()) {
+            throw new IllegalArgumentException("Índice de item inválido.");
+        }
+        Consumivel item = inventario.remove(indice);
+        return item.usar(alvo);
+    }
+
+    public List<Consumivel> getInventario() {
+        return inventario;
     }
 
     public boolean estaVivo() {
